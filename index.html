@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gato Polinomial - Teoremas de Cordero</title>
+  <title>Gato Polinomial 2D / 3D - Teoremas de Cordero</title>
   <script src="https://www.paypal.com/sdk/js?client-id=BAAuN47oIuOnYsVlOJCYsQI8Vajpd_UueBwLUfAEQrWR4uMO3maeLRoBucQISPu7F84Vne72zTudw5PAOM&currency=USD"></script>
   <style>
     :root {
@@ -30,7 +30,7 @@
     }
 
     .app {
-      max-width: 920px;
+      max-width: 1040px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -117,7 +117,7 @@
     }
 
     .stat span { display: block; font-size: 0.78rem; color: var(--muted); }
-    .stat strong { font-size: 1.1rem; }
+    .stat strong { font-size: 1.08rem; }
 
     .motor-box, .f-box {
       margin-top: 10px;
@@ -174,9 +174,6 @@
 
     .zona-tablero {
       margin-top: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       padding: 16px;
       border-radius: 10px;
       background: var(--panel-2);
@@ -184,19 +181,47 @@
       overflow-x: auto;
     }
 
+    .tablero-2d-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .capas-3d {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .capa-box {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px 12px;
+    }
+
+    .capa-titulo {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
     .tablero {
       display: grid;
-      gap: 8px;
+      gap: 7px;
     }
 
     .celda {
-      width: 64px;
-      height: 64px;
-      border-radius: 10px;
+      width: 60px;
+      height: 60px;
+      border-radius: 9px;
       border: 2px solid var(--border);
       background: var(--panel);
       color: var(--text);
-      font-size: 1.5rem;
+      font-size: 1.4rem;
       font-weight: 800;
       cursor: default;
       display: flex;
@@ -205,14 +230,18 @@
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
+    .celda.misma-xy {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
     .celda.elegible {
       border-color: var(--warn);
-      background: rgba(250, 204, 21, 0.14);
+      background: rgba(250, 204, 21, 0.16);
       cursor: pointer;
     }
 
     .celda.elegible:hover {
-      transform: scale(1.04);
+      transform: scale(1.05);
       border-color: var(--accent);
     }
 
@@ -230,8 +259,8 @@
 
     .celda.ganadora {
       border-color: #fde047;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.65);
-      transform: scale(1.03);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.7);
+      transform: scale(1.04);
     }
 
     .barra-acciones {
@@ -250,7 +279,7 @@
 <body>
   <div class="app">
     <section class="card" id="paywallCard">
-      <h1>Gato Polinomial - Teoremas de Cordero</h1>
+      <h1>Gato Polinomial 2D / 3D - Teoremas de Cordero</h1>
       <p class="sub">Acceso válido por <strong>2 días (48 horas)</strong> al juego matemático. Al vencer el plazo, deberás volver a comprarlo.</p>
 
       <div class="paywall">
@@ -261,17 +290,25 @@
     </section>
 
     <section class="card oculto" id="juegoCard">
-      <h1>Gato Polinomial - Teoremas de Cordero</h1>
-      <p class="sub">Tablero de <strong>3×3 a 6×6</strong> con meta de <strong>línea completa</strong>. Evalúa <strong>k</strong>: si al menos uno de <strong>F1</strong> o <strong>F2</strong> es primo, eliges un cuadrito libre para marcar; si salen dos compuestos, pasas turno.</p>
+      <h1>Gato Polinomial 2D / 3D - Teoremas de Cordero</h1>
+      <p class="sub">Elige <strong>Dos Dimensiones (N×N)</strong> o <strong>Tres Dimensiones (N×N×N)</strong> de <strong>3 a 6</strong> con meta de <strong>línea completa</strong>. Evalúa <strong>k</strong>: si al menos uno de <strong>F1</strong> o <strong>F2</strong> es primo, eliges un cuadrito libre (**X** rojo, **O** azul); si salen dos compuestos, pasas turno.</p>
 
       <div class="controles-partida">
         <div class="campo">
-          <label for="selectTamano">Tamaño del tablero (N × N)</label>
+          <label for="selectDimension">Dimensión</label>
+          <select id="selectDimension">
+            <option value="2d" selected>Dos Dimensiones (2D: N × N)</option>
+            <option value="3d">Tres Dimensiones (3D: N × N × N)</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="selectTamano">Tamaño (N de 3 a 6)</label>
           <select id="selectTamano">
-            <option value="3">3 × 3 (3 en línea)</option>
-            <option value="4" selected>4 × 4 (4 en línea)</option>
-            <option value="5">5 × 5 (5 en línea)</option>
-            <option value="6">6 × 6 (6 en línea)</option>
+            <option value="3">3 (3 en línea)</option>
+            <option value="4" selected>4 (4 en línea)</option>
+            <option value="5">5 (5 en línea)</option>
+            <option value="6">6 (6 en línea)</option>
           </select>
         </div>
 
@@ -290,8 +327,8 @@
 
       <div class="hud">
         <div class="stat"><span>Pase restante</span><strong id="hudPase">48h 00m</strong></div>
+        <div class="stat"><span>Tablero activo</span><strong id="hudTablero">4 × 4 (2D)</strong></div>
         <div class="stat"><span>Turno actual</span><strong id="hudTurno">Jugador X (Rojo)</strong></div>
-        <div class="stat"><span>Meta de línea</span><strong id="hudMeta">4 en línea</strong></div>
         <div class="stat"><span>Estado del turno</span><strong id="hudFase">Evaluar k</strong></div>
       </div>
 
@@ -311,7 +348,7 @@
       </div>
 
       <div class="zona-tablero">
-        <div class="tablero" id="tablero"></div>
+        <div id="contenedorTablero"></div>
       </div>
 
       <div class="barra-acciones">
@@ -323,7 +360,7 @@
   <script>
     const PRECIO_USD = "4.00";
     const DURACION_PASE_MS = 2 * 24 * 60 * 60 * 1000;
-    const STORAGE_KEY = "ahorcado_cordero_pase_expira";
+    const STORAGE_KEY = "gato_polinomial_cordero_pase_expira";
     const PRIMOS_BASE = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
 
     const el = {
@@ -331,9 +368,10 @@
       juegoCard: document.getElementById("juegoCard"),
       motivoAcceso: document.getElementById("motivoAcceso"),
       hudPase: document.getElementById("hudPase"),
+      hudTablero: document.getElementById("hudTablero"),
       hudTurno: document.getElementById("hudTurno"),
-      hudMeta: document.getElementById("hudMeta"),
       hudFase: document.getElementById("hudFase"),
+      selectDimension: document.getElementById("selectDimension"),
       selectTamano: document.getElementById("selectTamano"),
       selectModo: document.getElementById("selectModo"),
       btnNueva: document.getElementById("btnNueva"),
@@ -342,13 +380,14 @@
       inputK: document.getElementById("inputK"),
       btnEvalK: document.getElementById("btnEvalK"),
       avisoSeleccion: document.getElementById("avisoSeleccion"),
-      tablero: document.getElementById("tablero"),
+      contenedorTablero: document.getElementById("contenedorTablero"),
       estadoMsg: document.getElementById("estadoMsg")
     };
 
     let partida = null;
     let inicializado = false;
     let timerCpu = null;
+    let hoverXY = null;
 
     function obtenerExpiracionPase() {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -399,7 +438,7 @@
         createOrder: (data, actions) => {
           return actions.order.create({
             purchase_units: [{
-              description: "Pase de 2 días - Gato Polinomial Teoremas de Cordero",
+              description: "Pase de 2 días - Gato Polinomial 2D/3D Teoremas de Cordero",
               amount: {
                 currency_code: "USD",
                 value: PRECIO_USD
@@ -483,31 +522,108 @@
       return { teorema, b1, b2, r, u, v, p, P, A1, B1, C1, A2, B2, C2 };
     }
 
-    function obtenerLineasCompletas(N) {
-      const lineas = [];
-      for (let r = 0; r < N; r++) {
-        const fila = [];
-        for (let c = 0; c < N; c++) fila.push(r * N + c);
-        lineas.push(fila);
-      }
-      for (let c = 0; c < N; c++) {
-        const col = [];
-        for (let r = 0; r < N; r++) col.push(r * N + c);
-        lineas.push(col);
-      }
-      const diag1 = [];
-      for (let i = 0; i < N; i++) diag1.push(i * N + i);
-      lineas.push(diag1);
+    function idx2D(r, c, N) {
+      return r * N + c;
+    }
 
-      const diag2 = [];
-      for (let i = 0; i < N; i++) diag2.push(i * N + (N - 1 - i));
-      lineas.push(diag2);
+    function idx3D(z, r, c, N) {
+      return (z * N + r) * N + c;
+    }
+
+    function obtenerLineasCompletas(N, dimension) {
+      const lineas = [];
+
+      if (dimension === "2d") {
+        for (let r = 0; r < N; r++) {
+          const fila = [];
+          for (let c = 0; c < N; c++) fila.push(idx2D(r, c, N));
+          lineas.push(fila);
+        }
+        for (let c = 0; c < N; c++) {
+          const col = [];
+          for (let r = 0; r < N; r++) col.push(idx2D(r, c, N));
+          lineas.push(col);
+        }
+        const diag1 = [];
+        const diag2 = [];
+        for (let i = 0; i < N; i++) {
+          diag1.push(idx2D(i, i, N));
+          diag2.push(idx2D(i, N - 1 - i, N));
+        }
+        lineas.push(diag1, diag2);
+        return lineas;
+      }
+
+      // Modo 3D: cubo N x N x N
+      // 1) Filas y columnas en cada capa z
+      for (let z = 0; z < N; z++) {
+        for (let r = 0; r < N; r++) {
+          const fila = [];
+          for (let c = 0; c < N; c++) fila.push(idx3D(z, r, c, N));
+          lineas.push(fila);
+        }
+        for (let c = 0; c < N; c++) {
+          const col = [];
+          for (let r = 0; r < N; r++) col.push(idx3D(z, r, c, N));
+          lineas.push(col);
+        }
+        // Diagonales en cada capa z
+        const d1 = [];
+        const d2 = [];
+        for (let i = 0; i < N; i++) {
+          d1.push(idx3D(z, i, i, N));
+          d2.push(idx3D(z, i, N - 1 - i, N));
+        }
+        lineas.push(d1, d2);
+      }
+
+      // 2) Pilares verticales a lo largo de z para cada (r, c)
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const vertical = [];
+          for (let z = 0; z < N; z++) vertical.push(idx3D(z, r, c, N));
+          lineas.push(vertical);
+        }
+      }
+
+      // 3) Diagonales en planos verticales (z vs r con c fijo, y z vs c con r fijo)
+      for (let c = 0; c < N; c++) {
+        const p1 = [];
+        const p2 = [];
+        for (let i = 0; i < N; i++) {
+          p1.push(idx3D(i, i, c, N));
+          p2.push(idx3D(i, N - 1 - i, c, N));
+        }
+        lineas.push(p1, p2);
+      }
+      for (let r = 0; r < N; r++) {
+        const q1 = [];
+        const q2 = [];
+        for (let i = 0; i < N; i++) {
+          q1.push(idx3D(i, r, i, N));
+          q2.push(idx3D(i, r, N - 1 - i, N));
+        }
+        lineas.push(q1, q2);
+      }
+
+      // 4) Las 4 diagonales espaciales principales del cubo
+      const esp1 = [];
+      const esp2 = [];
+      const esp3 = [];
+      const esp4 = [];
+      for (let i = 0; i < N; i++) {
+        esp1.push(idx3D(i, i, i, N));
+        esp2.push(idx3D(i, i, N - 1 - i, N));
+        esp3.push(idx3D(i, N - 1 - i, i, N));
+        esp4.push(idx3D(i, N - 1 - i, N - 1 - i, N));
+      }
+      lineas.push(esp1, esp2, esp3, esp4);
 
       return lineas;
     }
 
-    function buscarLineaGanadora(tablero, N) {
-      const lineas = obtenerLineasCompletas(N);
+    function buscarLineaGanadora(tablero, N, dimension) {
+      const lineas = obtenerLineasCompletas(N, dimension);
       for (const linea of lineas) {
         const primero = tablero[linea[0]];
         if (!primero) continue;
@@ -581,7 +697,7 @@
       partida.tablero[idx] = jugadorActual;
       partida.puedeMarcar = false;
 
-      const resultado = buscarLineaGanadora(partida.tablero, partida.N);
+      const resultado = buscarLineaGanadora(partida.tablero, partida.N, partida.dimension);
       if (resultado) {
         partida.terminada = true;
         partida.lineaGanadora = resultado.linea;
@@ -606,7 +722,7 @@
     function ejecutarMarcaCpu() {
       if (!partida || partida.terminada || !partida.puedeMarcar || partida.turno !== "O") return;
       const N = partida.N;
-      const lineas = obtenerLineasCompletas(N);
+      const lineas = obtenerLineasCompletas(N, partida.dimension);
       const libres = [];
       for (let i = 0; i < partida.tablero.length; i++) {
         if (partida.tablero[i] === null) libres.push(i);
@@ -655,12 +771,17 @@
         clearTimeout(timerCpu);
         timerCpu = null;
       }
-      const N = Number(el.selectTamano.value) || 4;
+      hoverXY = null;
+      const dimension = el.selectDimension.value === "3d" ? "3d" : "2d";
+      const N = Math.min(6, Math.max(3, Number(el.selectTamano.value) || 4));
       const modo = el.selectModo.value;
+      const totalCeldas = dimension === "3d" ? (N * N * N) : (N * N);
+
       partida = {
+        dimension,
         N,
         modo,
-        tablero: Array(N * N).fill(null),
+        tablero: Array(totalCeldas).fill(null),
         turno: "X",
         puedeMarcar: false,
         terminada: false,
@@ -669,19 +790,71 @@
         ultimoF: null
       };
       el.inputK.value = "1";
-      el.estadoMsg.textContent = `Nueva ronda en tablero ${N}×${N} (línea completa de ${N}). Turno de Jugador X (Rojo).`;
+      const descTablero = dimension === "3d" ? `${N}×${N}×${N} (3D)` : `${N}×${N} (2D)`;
+      el.estadoMsg.textContent = `Nueva ronda en ${descTablero} (línea completa de ${N}). Turno de Jugador X (Rojo).`;
       renderizar();
+    }
+
+    function crearBotonCelda(idx, r, c, tamCelda, fontSize, esElegible, ganadorasSet, esTurnoHumano) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.style.width = `${tamCelda}px`;
+      btn.style.height = `${tamCelda}px`;
+      btn.style.fontSize = fontSize;
+
+      const val = partida.tablero[idx];
+      btn.className = "celda";
+      if (val === "X") btn.classList.add("x");
+      if (val === "O") btn.classList.add("o");
+      if (esElegible) btn.classList.add("elegible");
+      if (ganadorasSet.has(idx)) btn.classList.add("ganadora");
+      if (partida.dimension === "3d" && hoverXY && hoverXY.r === r && hoverXY.c === c) {
+        btn.classList.add("misma-xy");
+      }
+
+      btn.textContent = val || "";
+      btn.disabled = !esElegible;
+
+      btn.addEventListener("mouseenter", () => {
+        if (partida && partida.dimension === "3d") {
+          hoverXY = { r, c };
+          renderizar();
+        }
+      });
+
+      btn.addEventListener("mouseleave", () => {
+        if (partida && partida.dimension === "3d" && hoverXY && hoverXY.r === r && hoverXY.c === c) {
+          hoverXY = null;
+          renderizar();
+        }
+      });
+
+      btn.addEventListener("click", () => {
+        if (esTurnoHumano && puedeMarcarIdx(idx)) {
+          marcarCasilla(idx, false);
+        }
+      });
+
+      return btn;
+    }
+
+    function puedeMarcarIdx(idx) {
+      return Boolean(partida && !partida.terminada && partida.puedeMarcar && partida.tablero[idx] === null);
     }
 
     function renderizar() {
       if (!partida) return;
-      const { N, modo, turno, puedeMarcar, terminada, motor, ultimoF, lineaGanadora } = partida;
+      const { dimension, N, modo, turno, puedeMarcar, terminada, motor, ultimoF, lineaGanadora } = partida;
       const esTurnoHumano = !terminada && !(modo === "cpu" && turno === "O");
+
+      el.hudTablero.textContent = dimension === "3d"
+        ? `${N} × ${N} × ${N} (3D)`
+        : `${N} × ${N} (2D)`;
 
       el.hudTurno.textContent = turno === "X"
         ? "Jugador X (Rojo)"
         : (modo === "cpu" ? "CPU (O - Azul)" : "Jugador O (Azul)");
-      el.hudMeta.textContent = `${N} en línea`;
+
       el.hudFase.textContent = terminada
         ? "Finalizada"
         : (puedeMarcar ? "Elegir cuadrito" : "Evaluar k");
@@ -722,32 +895,62 @@
         el.avisoSeleccion.textContent = `Turno de ${etiqueta}: ingresa un entero k y pulsa 'Evaluar k'. Si al menos uno es primo, eliges cuadrito; si ambos son compuestos, pasas turno.`;
       }
 
-      const tamCelda = N <= 4 ? 68 : (N === 5 ? 58 : 50);
-      el.tablero.style.gridTemplateColumns = `repeat(${N}, ${tamCelda}px)`;
-      el.tablero.innerHTML = "";
-
       const ganadorasSet = new Set(lineaGanadora);
+      el.contenedorTablero.innerHTML = "";
 
-      for (let i = 0; i < partida.tablero.length; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.style.width = `${tamCelda}px`;
-        btn.style.height = `${tamCelda}px`;
-        btn.style.fontSize = N <= 4 ? "1.55rem" : "1.25rem";
+      if (dimension === "2d") {
+        const wrap = document.createElement("div");
+        wrap.className = "tablero-2d-wrap";
 
-        const val = partida.tablero[i];
-        const esElegible = esTurnoHumano && puedeMarcar && val === null;
+        const grid = document.createElement("div");
+        grid.className = "tablero";
+        const tamCelda = N <= 4 ? 68 : (N === 5 ? 58 : 50);
+        const fontSize = N <= 4 ? "1.55rem" : "1.25rem";
+        grid.style.gridTemplateColumns = `repeat(${N}, ${tamCelda}px)`;
 
-        btn.className = "celda";
-        if (val === "X") btn.classList.add("x");
-        if (val === "O") btn.classList.add("o");
-        if (esElegible) btn.classList.add("elegible");
-        if (ganadorasSet.has(i)) btn.classList.add("ganadora");
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const idx = idx2D(r, c, N);
+            const esElegible = esTurnoHumano && puedeMarcar && partida.tablero[idx] === null;
+            grid.appendChild(crearBotonCelda(idx, r, c, tamCelda, fontSize, esElegible, ganadorasSet, esTurnoHumano));
+          }
+        }
 
-        btn.textContent = val || "";
-        btn.disabled = !esElegible;
-        btn.addEventListener("click", () => marcarCasilla(i, false));
-        el.tablero.appendChild(btn);
+        wrap.appendChild(grid);
+        el.contenedorTablero.appendChild(wrap);
+      } else {
+        const capasWrap = document.createElement("div");
+        capasWrap.className = "capas-3d";
+        const tamCelda = N <= 4 ? 46 : (N === 5 ? 38 : 32);
+        const fontSize = N <= 4 ? "1.05rem" : "0.9rem";
+
+        for (let z = 0; z < N; z++) {
+          const capaBox = document.createElement("div");
+          capaBox.className = "capa-box";
+
+          const titulo = document.createElement("div");
+          titulo.className = "capa-titulo";
+          titulo.textContent = `Capa ${z + 1} de ${N}`;
+          capaBox.appendChild(titulo);
+
+          const grid = document.createElement("div");
+          grid.className = "tablero";
+          grid.style.gap = "5px";
+          grid.style.gridTemplateColumns = `repeat(${N}, ${tamCelda}px)`;
+
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const idx = idx3D(z, r, c, N);
+              const esElegible = esTurnoHumano && puedeMarcar && partida.tablero[idx] === null;
+              grid.appendChild(crearBotonCelda(idx, r, c, tamCelda, fontSize, esElegible, ganadorasSet, esTurnoHumano));
+            }
+          }
+
+          capaBox.appendChild(grid);
+          capasWrap.appendChild(capaBox);
+        }
+
+        el.contenedorTablero.appendChild(capasWrap);
       }
     }
 
@@ -765,6 +968,7 @@
     });
 
     el.btnNueva.addEventListener("click", iniciarRonda);
+    el.selectDimension.addEventListener("change", iniciarRonda);
     el.selectTamano.addEventListener("change", iniciarRonda);
     el.selectModo.addEventListener("change", iniciarRonda);
 
