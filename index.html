@@ -291,7 +291,7 @@
 
     <section class="card oculto" id="juegoCard">
       <h1>Gato Polinomial 2D / 3D - Teoremas de Cordero</h1>
-      <p class="sub">Elige <strong>Dos Dimensiones (N×N)</strong> o <strong>Tres Dimensiones (N×N×N)</strong> de <strong>3 a 6</strong> con meta de <strong>línea completa</strong>. Evalúa <strong>k</strong>: si al menos uno de <strong>F1</strong> o <strong>F2</strong> es primo, eliges un cuadrito libre (**X** rojo, **O** azul); si salen dos compuestos, pasas turno.</p>
+      <p class="sub">Elige <strong>Dos Dimensiones (N×N)</strong> o <strong>Tres Dimensiones (N×N×N)</strong> de <strong>3 a 6</strong> con meta de <strong>línea completa</strong>. Evalúa <strong>k</strong>: si al menos uno de <strong>F1</strong> o <strong>F2</strong> es primo, eliges un cuadrito libre (<strong>X</strong> rojo, <strong>O</strong> azul); si salen dos compuestos, pasas turno.</p>
 
       <div class="controles-partida">
         <div class="campo">
@@ -344,7 +344,7 @@
       </div>
 
       <div class="aviso-seleccion" id="avisoSeleccion">
-        Paso 1: ingresa un entero <strong>k</strong> y pulsa <strong>Evaluar k</strong>. Si obtienes al menos un primo, podrás hacer clic en un cuadrito libre.
+        Paso 1: ingresa un entero <strong>k</strong> y pulsa <strong>Evaluar k</strong>. Si obtienes al menos un primo, podrás hacer clic o tocar un cuadrito libre.
       </div>
 
       <div class="zona-tablero">
@@ -554,8 +554,6 @@
         return lineas;
       }
 
-      // Modo 3D: cubo N x N x N
-      // 1) Filas y columnas en cada capa z
       for (let z = 0; z < N; z++) {
         for (let r = 0; r < N; r++) {
           const fila = [];
@@ -567,7 +565,6 @@
           for (let r = 0; r < N; r++) col.push(idx3D(z, r, c, N));
           lineas.push(col);
         }
-        // Diagonales en cada capa z
         const d1 = [];
         const d2 = [];
         for (let i = 0; i < N; i++) {
@@ -577,7 +574,6 @@
         lineas.push(d1, d2);
       }
 
-      // 2) Pilares verticales a lo largo de z para cada (r, c)
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           const vertical = [];
@@ -586,7 +582,6 @@
         }
       }
 
-      // 3) Diagonales en planos verticales (z vs r con c fijo, y z vs c con r fijo)
       for (let c = 0; c < N; c++) {
         const p1 = [];
         const p2 = [];
@@ -606,7 +601,6 @@
         lineas.push(q1, q2);
       }
 
-      // 4) Las 4 diagonales espaciales principales del cubo
       const esp1 = [];
       const esp2 = [];
       const esp3 = [];
@@ -795,12 +789,30 @@
       renderizar();
     }
 
+    function puedeMarcarIdx(idx) {
+      return Boolean(partida && !partida.terminada && partida.puedeMarcar && partida.tablero[idx] === null);
+    }
+
+    function actualizarResaltadoXY() {
+      const botones = el.contenedorTablero.querySelectorAll(".celda[data-r][data-c]");
+      botones.forEach((btn) => {
+        const r = Number(btn.dataset.r);
+        const c = Number(btn.dataset.c);
+        const coincide = Boolean(partida && partida.dimension === "3d" && hoverXY && hoverXY.r === r && hoverXY.c === c);
+        btn.classList.toggle("misma-xy", coincide);
+      });
+    }
+
     function crearBotonCelda(idx, r, c, tamCelda, fontSize, esElegible, ganadorasSet, esTurnoHumano) {
       const btn = document.createElement("button");
       btn.type = "button";
+      btn.dataset.idx = String(idx);
+      btn.dataset.r = String(r);
+      btn.dataset.c = String(c);
       btn.style.width = `${tamCelda}px`;
       btn.style.height = `${tamCelda}px`;
       btn.style.fontSize = fontSize;
+      btn.style.touchAction = "manipulation";
 
       const val = partida.tablero[idx];
       btn.className = "celda";
@@ -815,31 +827,29 @@
       btn.textContent = val || "";
       btn.disabled = !esElegible;
 
-      btn.addEventListener("mouseenter", () => {
+      btn.addEventListener("pointerenter", () => {
         if (partida && partida.dimension === "3d") {
           hoverXY = { r, c };
-          renderizar();
+          actualizarResaltadoXY();
         }
       });
 
-      btn.addEventListener("mouseleave", () => {
+      btn.addEventListener("pointerleave", () => {
         if (partida && partida.dimension === "3d" && hoverXY && hoverXY.r === r && hoverXY.c === c) {
           hoverXY = null;
-          renderizar();
+          actualizarResaltadoXY();
         }
       });
 
-      btn.addEventListener("click", () => {
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
         if (esTurnoHumano && puedeMarcarIdx(idx)) {
           marcarCasilla(idx, false);
         }
       });
 
       return btn;
-    }
-
-    function puedeMarcarIdx(idx) {
-      return Boolean(partida && !partida.terminada && partida.puedeMarcar && partida.tablero[idx] === null);
     }
 
     function renderizar() {
